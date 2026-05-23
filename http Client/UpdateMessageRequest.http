@@ -1,0 +1,6 @@
+Put http://localhost:3000/messages/8439
+Content-Type: application/json
+
+{
+  "content": "hi, is this message updated?"
+}
