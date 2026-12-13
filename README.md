@@ -1,71 +1,61 @@
 # First NestJS App
 
-A RESTful messages CRUD API built with NestJS and TypeScript. It uses a layered architecture (controller, service, repository) with DTO validation via `ValidationPipe` and persists messages locally to `messages.json`.
+A small NestJS REST API that does CRUD on messages and keeps them in a local `messages.json` file. The point of the project is the layering: controller, service and repository as separate Nest providers, with DTO validation on the way in.
 
-## Technologies Used
+## Stack
 
-- **NestJS (`@nestjs/core`, `@nestjs/common`, `@nestjs/platform-express`)** — Node.js backend framework with Express
-- **TypeScript** — Statically typed JavaScript
-- **class-validator & class-transformer** — Request payload validation and transformation (`CreateMessageDto` + global `ValidationPipe`)
-- **Node.js `fs/promises`** — Local JSON file storage (`messages.json`)
-- **RxJS** — Reactive extensions used by NestJS
-- **Jest & Supertest** — Unit and end-to-end testing
-- **ESLint & Prettier** — Linting and code formatting
+- NestJS 11 on Express, TypeScript
+- `class-validator` / `class-transformer` with a global `ValidationPipe`
+- Node `fs/promises` for the JSON file store
+- Jest + Supertest (scaffold tests, see Status)
 
-## Project Structure
+## Structure
 
 ```text
-├── http Client/                 # Sample .http requests for testing endpoints
-├── src/
-│   ├── main.ts                  # Application entry point and global ValidationPipe setup
-│   └── messages/
-│       ├── dtos/
-│       │   └── create-message.dto.ts
-│       ├── messages.controller.ts
-│       ├── messages.controller.spec.ts
-│       ├── messages.module.ts
-│       ├── messages.repository.ts
-│       └── messages.service.ts
-├── test/                        # End-to-end test configuration and specs
-├── messages.json                # Local JSON data store for messages
-└── package.json
+src/
+  main.ts                        bootstrap + global ValidationPipe
+  messages/
+    messages.controller.ts       HTTP layer, 404 when an id is missing
+    messages.service.ts          thin pass-through to the repository
+    messages.repository.ts       reads and writes messages.json
+    messages.module.ts           wires controller, service and repository
+    dtos/create-message.dto.ts   { content: string }
+    messages.controller.spec.ts  scaffold unit test
+messages.json                    the data store
+http Client/                     sample .http requests for every endpoint
 ```
 
-## API Endpoints
+## Design notes
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/messages` | List all messages |
-| `GET` | `/messages/:id` | Get a single message by ID |
-| `POST` | `/messages` | Create a new message (`{ "content": "..." }`) |
-| `PUT` | `/messages/:id` | Update a message by ID (`{ "content": "..." }`) |
-| `DELETE` | `/messages/:id` | Delete a message by ID |
+- Three providers with one job each: the controller validates HTTP concerns and throws `NotFoundException`, the service forwards calls, the repository owns persistence. The repository is injected into the service and the service into the controller, so swapping the storage would only touch the repository.
+- `ValidationPipe` is global, and `CreateMessageDto` requires `content` to be a string.
+- Messages are stored as one JSON object keyed by id; ids are random 4-digit strings (`Math.floor(Math.random() * 9999)`), so a collision overwrites an existing message.
+- `PUT /messages/:id` is an upsert: updating an id that does not exist creates it. `DELETE` on a missing id still reports success.
+- `messages.json` is read relative to the working directory, so the app has to be started from the project root.
 
-## Getting Started
+## Status
 
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+All five endpoints work against the JSON file.
 
-2. **Run the application:**
-   ```bash
-   # development
-   npm run start
+Not built: any real database, unique or non-guessable ids, auth, or content length limits.
 
-   # watch mode
-   npm run start:dev
+Tests: both suites are scaffold leftovers and fail. `messages.controller.spec.ts` builds the controller without providing `MessagesService`, and `test/app.e2e-spec.ts` imports `src/app.module`, which does not exist in this project.
 
-   # production mode
-   npm run start:prod
-   ```
-   The server listens on `http://localhost:3000` by default (or `process.env.PORT`).
+## Run it
 
-3. **Run tests:**
-   ```bash
-   # unit tests
-   npm run test
+```bash
+npm install
+npm run start:dev     # or: npm run start
+```
 
-   # e2e tests
-   npm run test:e2e
-   ```
+The server listens on `http://localhost:3000` (or `PORT`).
+
+| Method | Path | Body |
+| --- | --- | --- |
+| GET | `/messages` | - |
+| GET | `/messages/:id` | - |
+| POST | `/messages` | `{ "content": "..." }` |
+| PUT | `/messages/:id` | `{ "content": "..." }` |
+| DELETE | `/messages/:id` | - |
+
+Sample calls are in `http Client/`.
