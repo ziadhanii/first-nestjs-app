@@ -29,7 +29,7 @@ http Client/                     sample .http requests for every endpoint
 
 - Three providers with one job each: the controller validates HTTP concerns and throws `NotFoundException`, the service forwards calls, the repository owns persistence. The repository is injected into the service and the service into the controller, so swapping the storage would only touch the repository.
 - `ValidationPipe` is global, and `CreateMessageDto` requires `content` to be a string.
-- Messages are stored as one JSON object keyed by id; ids are random 4-digit strings (`Math.floor(Math.random() * 9999)`), so a collision overwrites an existing message.
+- Messages are stored as one JSON object keyed by id; ids are random numbers below 9999 (`Math.floor(Math.random() * 9999)`), so a collision overwrites an existing message.
 - `PUT /messages/:id` is an upsert: updating an id that does not exist creates it. `DELETE` on a missing id still reports success.
 - `messages.json` is read relative to the working directory, so the app has to be started from the project root.
 
