@@ -2,6 +2,12 @@
 
 A small NestJS REST API that does CRUD on messages and keeps them in a local `messages.json` file. The point of the project is the layering: controller, service and repository as separate Nest providers, with DTO validation on the way in.
 
+## Live demo
+
+- API base: **https://first-nestjs-app.vercel.app** - try [`/messages`](https://first-nestjs-app.vercel.app/messages)
+
+Deployed on Vercel (free Hobby plan) with `vercel.json` + `api/index.ts`, which mounts the Nest app as a serverless function. A serverless filesystem is read-only, so on the live demo the read endpoints work while create/update/delete return 500; run it locally for the full CRUD flow.
+
 ## Stack
 
 - NestJS 11 on Express, TypeScript
