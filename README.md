@@ -4,9 +4,9 @@ A small NestJS REST API that does CRUD on messages and keeps them in a local `me
 
 ## Live demo
 
-- API base: **https://first-nestjs-app.vercel.app** - try [`/messages`](https://first-nestjs-app.vercel.app/messages)
+- API base: **http://first-nestjs-app.runasp.net** - try [`/messages`](http://first-nestjs-app.runasp.net/messages)
 
-Deployed on Vercel (free Hobby plan) with `vercel.json` + `api/index.ts`, which mounts the Nest app as a serverless function. A serverless filesystem is read-only, so on the live demo the read endpoints work while create/update/delete return 500; run it locally for the full CRUD flow.
+Runs on MonsterASP.NET's free plan as a long-lived Node process (`npm install`, `npm run build`, then `node dist/main.js`), deployed by Git from the `master` branch. The process has a writable disk, so the full CRUD flow works: `POST /messages` writes to `messages.json` and the next `GET` shows it. Keep it that way - do not wrap this app in a serverless function, because a serverless filesystem is read-only and every write would start returning 500.
 
 ## Stack
 
