@@ -1,5 +1,5 @@
 # First NestJS App
-**Live:** https://first-nestjs-app.runasp.net/messages
+**Live:** https://first-nestjs-app.runasp.net/swagger
 
 
 A small NestJS REST API that does CRUD on messages and keeps them in a local `messages.json` file. The point of the project is the layering: controller, service and repository as separate Nest providers, with DTO validation on the way in.
