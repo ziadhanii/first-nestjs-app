@@ -6,7 +6,7 @@ A small NestJS REST API that does CRUD on messages and keeps them in a local `me
 
 ## Live demo
 
-- API base: **http://first-nestjs-app.runasp.net** - try [`/messages`](http://first-nestjs-app.runasp.net/messages)
+- API base: **https://first-nestjs-app.runasp.net** - Swagger UI at [`/swagger`](https://first-nestjs-app.runasp.net/swagger), try [`/messages`](https://first-nestjs-app.runasp.net/messages)
 
 Runs on MonsterASP.NET's free plan as a long-lived Node process (`npm install`, `npm run build`, then `node dist/main.js`), deployed by Git from the `master` branch. The process has a writable disk, so the full CRUD flow works: `POST /messages` writes to `messages.json` and the next `GET` shows it. Keep it that way - do not wrap this app in a serverless function, because a serverless filesystem is read-only and every write would start returning 500.
 
